@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.11']
+        mc: ['1.21.11', '26.3']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,6 +27,7 @@ jobs:
           cp -r ../mod-src/common/resources/* src/main/resources/
           cp -r ../mod-src/fabric/java/* src/main/java/
           cp -r ../mod-src/fabric/resources/* src/main/resources/
+          sed -i 's/~1\.21\.11/~${{ matrix.mc }}/' src/main/resources/fabric.mod.json
           # Offizielle Mojang-Namen verwenden (der Code nutzt diese)
           sed -i -E 's/^(\s*)mappings .*/\1mappings loom.officialMojangMappings()/' build.gradle
           # Vorlage trennt evtl. Client/Server-Quellen: aufheben, damit alles in src/main liegt
