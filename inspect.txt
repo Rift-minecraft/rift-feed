@@ -1,0 +1,252 @@
+=== net.minecraft.client.gui.Gui
+Error: class not found: net.minecraft.client.gui.Gui
+=== net.minecraft.client.gui.components.BossHealthOverlay
+Error: class not found: net.minecraft.client.gui.components.BossHealthOverlay
+=== net.minecraft.client.renderer.entity.LivingEntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.LivingEntityRenderer
+=== net.minecraft.client.model.HumanoidModel
+Error: class not found: net.minecraft.client.model.HumanoidModel
+=== net.minecraft.client.model.PlayerModel
+Error: class not found: net.minecraft.client.model.PlayerModel
+=== net.minecraft.client.multiplayer.PlayerInfo
+Error: class not found: net.minecraft.client.multiplayer.PlayerInfo
+=== net.minecraft.world.entity.Entity
+Error: class not found: net.minecraft.world.entity.Entity
+=== net.minecraft.client.Minecraft
+Error: class not found: net.minecraft.client.Minecraft
+=== net.minecraft.client.gui.screens.Screen
+Error: class not found: net.minecraft.client.gui.screens.Screen
+=== net.minecraft.client.gui.GuiGraphics
+Error: class not found: net.minecraft.client.gui.GuiGraphics
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.client.gui.Font
+Error: class not found: net.minecraft.client.gui.Font
+=== net.minecraft.client.renderer.entity.state.EntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.EntityRenderState
+=== net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+=== net.minecraft.client.renderer.entity.AvatarRenderer
+Error: class not found: net.minecraft.client.renderer.entity.AvatarRenderer
+=== net.minecraft.client.gui.screens.inventory.InventoryScreen
+Error: class not found: net.minecraft.client.gui.screens.inventory.InventoryScreen
+=== net.minecraft.client.renderer.entity.EntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.EntityRenderer
+=== net.minecraft.network.chat.FontDescription
+Error: class not found: net.minecraft.network.chat.FontDescription
+=== net.minecraft.network.chat.FontDescription$Resource
+Error: class not found: net.minecraft.network.chat.FontDescription$Resource
+=== net.minecraft.client.gui.components.EditBox
+Error: class not found: net.minecraft.client.gui.components.EditBox
+=== net.minecraft.world.entity.player.Player
+Error: class not found: net.minecraft.world.entity.player.Player
+=== net.minecraft.client.player.AbstractClientPlayer
+Error: class not found: net.minecraft.client.player.AbstractClientPlayer
+=== net.minecraft.client.renderer.entity.state.AvatarRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.AvatarRenderState
+=== net.minecraft.client.renderer.entity.state.HumanoidRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.HumanoidRenderState
+=== net.minecraft.client.gui.components.PlayerFaceRenderer
+Error: class not found: net.minecraft.client.gui.components.PlayerFaceRenderer
+=== net.minecraft.client.gui.render.state.GuiRenderState
+Error: class not found: net.minecraft.client.gui.render.state.GuiRenderState
+=== net.minecraft.client.gui.screens.ConnectScreen
+Error: class not found: net.minecraft.client.gui.screens.ConnectScreen
+=== net.minecraft.client.gui.screens.ReceivingLevelScreen
+Error: class not found: net.minecraft.client.gui.screens.ReceivingLevelScreen
+=== net.minecraft.client.gui.screens.LevelLoadingScreen
+Error: class not found: net.minecraft.client.gui.screens.LevelLoadingScreen
+=== net.minecraft.client.gui.screens.GenericMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericMessageScreen
+=== net.minecraft.client.gui.screens.ProgressScreen
+Error: class not found: net.minecraft.client.gui.screens.ProgressScreen
+=== net.minecraft.client.gui.screens.GenericDirtMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericDirtMessageScreen
+=== net.minecraft.client.renderer.GameRenderer
+Error: class not found: net.minecraft.client.renderer.GameRenderer
+=== net.minecraft.client.gui.screens.LoadingOverlay
+Error: class not found: net.minecraft.client.gui.screens.LoadingOverlay
+=== net.minecraft.client.gui.Gui
+Error: class not found: net.minecraft.client.gui.Gui
+=== net.minecraft.client.gui.components.BossHealthOverlay
+Error: class not found: net.minecraft.client.gui.components.BossHealthOverlay
+=== net.minecraft.client.renderer.entity.LivingEntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.LivingEntityRenderer
+=== net.minecraft.client.model.HumanoidModel
+Error: class not found: net.minecraft.client.model.HumanoidModel
+=== net.minecraft.client.model.PlayerModel
+Error: class not found: net.minecraft.client.model.PlayerModel
+=== net.minecraft.client.multiplayer.PlayerInfo
+Error: class not found: net.minecraft.client.multiplayer.PlayerInfo
+=== net.minecraft.world.entity.Entity
+Error: class not found: net.minecraft.world.entity.Entity
+=== net.minecraft.client.Minecraft
+Error: class not found: net.minecraft.client.Minecraft
+=== net.minecraft.client.gui.screens.Screen
+Error: class not found: net.minecraft.client.gui.screens.Screen
+=== net.minecraft.client.gui.GuiGraphics
+Error: class not found: net.minecraft.client.gui.GuiGraphics
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.client.gui.Font
+Error: class not found: net.minecraft.client.gui.Font
+=== net.minecraft.client.renderer.entity.state.EntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.EntityRenderState
+=== net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+=== net.minecraft.client.renderer.entity.AvatarRenderer
+Error: class not found: net.minecraft.client.renderer.entity.AvatarRenderer
+=== net.minecraft.client.gui.screens.inventory.InventoryScreen
+Error: class not found: net.minecraft.client.gui.screens.inventory.InventoryScreen
+=== net.minecraft.client.renderer.entity.EntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.EntityRenderer
+=== net.minecraft.network.chat.FontDescription
+Error: class not found: net.minecraft.network.chat.FontDescription
+=== net.minecraft.network.chat.FontDescription$Resource
+Error: class not found: net.minecraft.network.chat.FontDescription$Resource
+=== net.minecraft.client.gui.components.EditBox
+Error: class not found: net.minecraft.client.gui.components.EditBox
+=== net.minecraft.world.entity.player.Player
+Error: class not found: net.minecraft.world.entity.player.Player
+=== net.minecraft.client.player.AbstractClientPlayer
+Error: class not found: net.minecraft.client.player.AbstractClientPlayer
+=== net.minecraft.client.renderer.entity.state.AvatarRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.AvatarRenderState
+=== net.minecraft.client.renderer.entity.state.HumanoidRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.HumanoidRenderState
+=== net.minecraft.client.gui.components.PlayerFaceRenderer
+Error: class not found: net.minecraft.client.gui.components.PlayerFaceRenderer
+=== net.minecraft.client.gui.render.state.GuiRenderState
+Error: class not found: net.minecraft.client.gui.render.state.GuiRenderState
+=== net.minecraft.client.gui.screens.ConnectScreen
+Error: class not found: net.minecraft.client.gui.screens.ConnectScreen
+=== net.minecraft.client.gui.screens.ReceivingLevelScreen
+Error: class not found: net.minecraft.client.gui.screens.ReceivingLevelScreen
+=== net.minecraft.client.gui.screens.LevelLoadingScreen
+Error: class not found: net.minecraft.client.gui.screens.LevelLoadingScreen
+=== net.minecraft.client.gui.screens.GenericMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericMessageScreen
+=== net.minecraft.client.gui.screens.ProgressScreen
+Error: class not found: net.minecraft.client.gui.screens.ProgressScreen
+=== net.minecraft.client.gui.screens.GenericDirtMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericDirtMessageScreen
+=== net.minecraft.client.renderer.GameRenderer
+Error: class not found: net.minecraft.client.renderer.GameRenderer
+=== net.minecraft.client.gui.screens.LoadingOverlay
+Error: class not found: net.minecraft.client.gui.screens.LoadingOverlay
+=== net.minecraft.client.gui.Gui
+Error: class not found: net.minecraft.client.gui.Gui
+=== net.minecraft.client.gui.components.BossHealthOverlay
+Error: class not found: net.minecraft.client.gui.components.BossHealthOverlay
+=== net.minecraft.client.renderer.entity.LivingEntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.LivingEntityRenderer
+=== net.minecraft.client.model.HumanoidModel
+Error: class not found: net.minecraft.client.model.HumanoidModel
+=== net.minecraft.client.model.PlayerModel
+Error: class not found: net.minecraft.client.model.PlayerModel
+=== net.minecraft.client.multiplayer.PlayerInfo
+Error: class not found: net.minecraft.client.multiplayer.PlayerInfo
+=== net.minecraft.world.entity.Entity
+Error: class not found: net.minecraft.world.entity.Entity
+=== net.minecraft.client.Minecraft
+Error: class not found: net.minecraft.client.Minecraft
+=== net.minecraft.client.gui.screens.Screen
+Error: class not found: net.minecraft.client.gui.screens.Screen
+=== net.minecraft.client.gui.GuiGraphics
+Error: class not found: net.minecraft.client.gui.GuiGraphics
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.client.gui.Font
+Error: class not found: net.minecraft.client.gui.Font
+=== net.minecraft.client.renderer.entity.state.EntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.EntityRenderState
+=== net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+=== net.minecraft.client.renderer.entity.AvatarRenderer
+Error: class not found: net.minecraft.client.renderer.entity.AvatarRenderer
+=== net.minecraft.client.gui.screens.inventory.InventoryScreen
+Error: class not found: net.minecraft.client.gui.screens.inventory.InventoryScreen
+=== net.minecraft.client.renderer.entity.EntityRenderer
+Error: class not found: net.minecraft.client.renderer.entity.EntityRenderer
+=== net.minecraft.network.chat.FontDescription
+Error: class not found: net.minecraft.network.chat.FontDescription
+=== net.minecraft.network.chat.FontDescription$Resource
+Error: class not found: net.minecraft.network.chat.FontDescription$Resource
+=== net.minecraft.client.gui.components.EditBox
+Error: class not found: net.minecraft.client.gui.components.EditBox
+=== net.minecraft.world.entity.player.Player
+Error: class not found: net.minecraft.world.entity.player.Player
+=== net.minecraft.client.player.AbstractClientPlayer
+Error: class not found: net.minecraft.client.player.AbstractClientPlayer
+=== net.minecraft.client.renderer.entity.state.AvatarRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.AvatarRenderState
+=== net.minecraft.client.renderer.entity.state.HumanoidRenderState
+Error: class not found: net.minecraft.client.renderer.entity.state.HumanoidRenderState
+=== net.minecraft.client.gui.components.PlayerFaceRenderer
+Error: class not found: net.minecraft.client.gui.components.PlayerFaceRenderer
+=== net.minecraft.client.gui.render.state.GuiRenderState
+Error: class not found: net.minecraft.client.gui.render.state.GuiRenderState
+=== net.minecraft.client.gui.screens.ConnectScreen
+Error: class not found: net.minecraft.client.gui.screens.ConnectScreen
+=== net.minecraft.client.gui.screens.ReceivingLevelScreen
+Error: class not found: net.minecraft.client.gui.screens.ReceivingLevelScreen
+=== net.minecraft.client.gui.screens.LevelLoadingScreen
+Error: class not found: net.minecraft.client.gui.screens.LevelLoadingScreen
+=== net.minecraft.client.gui.screens.GenericMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericMessageScreen
+=== net.minecraft.client.gui.screens.ProgressScreen
+Error: class not found: net.minecraft.client.gui.screens.ProgressScreen
+=== net.minecraft.client.gui.screens.GenericDirtMessageScreen
+Error: class not found: net.minecraft.client.gui.screens.GenericDirtMessageScreen
+=== net.minecraft.client.renderer.GameRenderer
+Error: class not found: net.minecraft.client.renderer.GameRenderer
+=== net.minecraft.client.gui.screens.LoadingOverlay
+Error: class not found: net.minecraft.client.gui.screens.LoadingOverlay
+=== net.minecraft.network.protocol.status.ServerStatus
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus
+=== net.minecraft.network.protocol.status.ServerStatus$Players
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Players
+=== net.minecraft.network.protocol.status.ServerStatus$Version
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Version
+=== net.minecraft.server.network.ServerStatusPacketListenerImpl
+Error: class not found: net.minecraft.server.network.ServerStatusPacketListenerImpl
+=== net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+Error: class not found: net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.network.chat.MutableComponent
+Error: class not found: net.minecraft.network.chat.MutableComponent
+=== MinecraftServer(status)
+=== DedicatedServer
+=== net.minecraft.network.protocol.status.ServerStatus
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus
+=== net.minecraft.network.protocol.status.ServerStatus$Players
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Players
+=== net.minecraft.network.protocol.status.ServerStatus$Version
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Version
+=== net.minecraft.server.network.ServerStatusPacketListenerImpl
+Error: class not found: net.minecraft.server.network.ServerStatusPacketListenerImpl
+=== net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+Error: class not found: net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.network.chat.MutableComponent
+Error: class not found: net.minecraft.network.chat.MutableComponent
+=== MinecraftServer(status)
+=== DedicatedServer
+=== net.minecraft.network.protocol.status.ServerStatus
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus
+=== net.minecraft.network.protocol.status.ServerStatus$Players
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Players
+=== net.minecraft.network.protocol.status.ServerStatus$Version
+Error: class not found: net.minecraft.network.protocol.status.ServerStatus$Version
+=== net.minecraft.server.network.ServerStatusPacketListenerImpl
+Error: class not found: net.minecraft.server.network.ServerStatusPacketListenerImpl
+=== net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+Error: class not found: net.minecraft.network.protocol.status.ClientboundStatusResponsePacket
+=== net.minecraft.network.chat.Style
+Error: class not found: net.minecraft.network.chat.Style
+=== net.minecraft.network.chat.MutableComponent
+Error: class not found: net.minecraft.network.chat.MutableComponent
+=== MinecraftServer(status)
+=== DedicatedServer
