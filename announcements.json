@@ -1,6 +1,17 @@
 {
   "announcements": [
     {
+      "id": "mwz6yn3q44qm",
+      "type": "news",
+      "title": "KUNO IS LOST",
+      "message": "",
+      "link": "",
+      "blocking": false,
+      "showAfterInstall": false,
+      "createdAt": "2026-11-27T16:24:14.966Z",
+      "expiresAt": "2026-11-27T17:24:14.967Z"
+    },
+    {
       "id": "mwcl3d4sy05l",
       "type": "update",
       "title": "Rift Launcher 3.0.0 ist da!",
