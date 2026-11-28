@@ -1,7 +1,7 @@
 {
   "name": "rift-client",
   "productName": "Rift Launcher",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "description": "Rift Launcher - Minecraft Launcher mit Modrinth, Shop und Crates",
   "main": "loader.js",
   "author": "Rift",
