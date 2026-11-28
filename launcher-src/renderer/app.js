@@ -354,7 +354,7 @@ async function renderPicker(editing) {
   const vs = await versions().catch(() => ['1.21.4', '1.21.1', '1.20.4', '1.20.1', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.9']);
   const imgs = (await (versionImgs ||= api('versions:images').catch(() => null))) || { versions: {}, groups: {} };
   const neoOk = (v) => { const [, mi, pa] = v.split('.').map(Number); return mi > 20 || (mi === 20 && (pa || 0) >= 2); };
-  const sel = { ver: editing?.mcVersion || null, loader: (editing?.loader && editing.loader !== 'vanilla') ? editing.loader : 'fabric', name: editing?.name || '', ram: editing?.ram || S.settings.ram, touched: !!editing };
+  const sel = { ver: editing?.mcVersion || null, loader: (editing?.loader && editing.loader !== 'vanilla') ? editing.loader : 'fabric', name: editing?.name || '', hot: !!editing?.hotwire, cheat: !!editing?.cheat, ram: editing?.ram || S.settings.ram, touched: !!editing };
   const groups = new Map();
   for (const v of vs) { const g = v.split('.').slice(0, 2).join('.'); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(v); }
   let first = true;
@@ -370,7 +370,8 @@ async function renderPicker(editing) {
   content.innerHTML = `<div class="picker"><h2>${editing ? 'Version ändern' : 'Version wählen'} <small>Loader und Minecraft-Version aussuchen</small></h2>
     <div class="loaders">${Object.entries(LOADER_INFO).filter(([k]) => k !== 'vanilla').map(([k, [gl, tag]]) => `<div class="ldr" data-l="${k}"><span class="gl">${gl}</span><b>${LOADERS[k]}</b><small>${esc(tag)}</small></div>`).join('')}</div>
     ${groupHtml}</div>
-    <div class="pickbar"><div class="sum" id="sum"></div><input type="text" id="pname" maxlength="40" placeholder="Profilname"><label class="row mute" style="font-size:12px">RAM <input type="range" id="pram" min="1" max="16" value="${sel.ram}"><b id="pramv" style="color:#fff">${sel.ram} GB</b></label><button class="b primary" id="pcreate">${editing ? 'Speichern' : 'Profil erstellen'}</button></div>`;
+    <div class="pickbar"><div class="sum" id="sum"></div><input type="text" id="pname" maxlength="40" placeholder="Profilname"><label class="row mute" style="font-size:12px">RAM <input type="range" id="pram" min="1" max="16" value="${sel.ram}"><b id="pramv" style="color:#fff">${sel.ram} GB</b></label><button class="b primary" id="pcreate">${editing ? 'Speichern' : 'Profil erstellen'}</button></div>
+    <div class="pickopt"><label class="sw"><input type="checkbox" id="optHot" ${sel.hot ? 'checked' : ''}><span>Hotwire <small>– Mods direkt im Spiel herunterladen (Fabric)</small></span></label><label class="sw"><input type="checkbox" id="optCheat" ${sel.cheat ? 'checked' : ''}><span>Cheat-Modus <small>– installiert Meteor Client (Fabric). Auf den meisten Servern verboten, es drohen Banns – nur für Singleplayer oder Anarchy-Server.</small></span></label></div>`;
   const refresh = () => {
     content.querySelectorAll('.ldr').forEach((e) => e.classList.toggle('on', e.dataset.l === sel.loader));
     content.querySelectorAll('.ptile').forEach((e) => { e.classList.toggle('on', e.dataset.v === sel.ver); e.classList.toggle('dis', sel.loader === 'neoforge' && !neoOk(e.dataset.v)); });
@@ -383,7 +384,7 @@ async function renderPicker(editing) {
   $('#pname').value = sel.name; $('#pname').oninput = () => { sel.touched = true; };
   $('#pram').oninput = () => { sel.ram = +$('#pram').value; $('#pramv').textContent = sel.ram + ' GB'; };
   $('#pcreate').onclick = guard(async () => {
-    S = await api('profiles:save', { id: editing?.id, name: $('#pname').value.trim() || `${sel.ver} ${LOADERS[sel.loader]}`, mcVersion: sel.ver, loader: sel.loader, ram: sel.ram });
+    S = await api('profiles:save', { id: editing?.id, name: $('#pname').value.trim() || `${sel.ver} ${LOADERS[sel.loader]}`, mcVersion: sel.ver, loader: sel.loader, ram: sel.ram, hotwire: $('#optHot').checked, cheat: $('#optCheat').checked });
     toast(editing ? 'Gespeichert.' : 'Profil erstellt!'); go('play');
   });
   refresh();

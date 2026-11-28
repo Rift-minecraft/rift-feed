@@ -562,6 +562,45 @@ async function ensureIntroMod(profile, loader) {
   }
   for (const f of files) fs.copyFileSync(path.join(cdir, f), path.join(dir, f));
 }
+/* Optionale Mods pro Profil (vom Spieler selbst eingeschaltet): "Hotwire" (Mods im Spiel laden) und "Cheat-Modus" (Meteor Client). Nur Fabric. */
+async function mrSet(slug, mc, loader, tag) {
+  const cdir = path.join(MOD_CACHE, `opt-${tag}-${mc}-${loader}`), idx = path.join(cdir, 'index.json'); fs.mkdirSync(cdir, { recursive: true });
+  try { const f = JSON.parse(fs.readFileSync(idx, 'utf8')); if (f.length && f.every((x) => fs.existsSync(path.join(cdir, x)))) return { dir: cdir, files: f }; } catch {}
+  const api = 'https://api.modrinth.com/v2', H = { headers: { 'User-Agent': UA } }, seen = new Set(), got = [];
+  const q = (s) => encodeURIComponent(JSON.stringify(s));
+  const versions = async (p) => { const r = await fetch(`${api}/project/${encodeURIComponent(p)}/version?loaders=${q([loader])}&game_versions=${q([mc])}`, H); if (!r.ok) return null; const vs = await r.json(); return vs.find((v) => v.version_type === 'release') || vs[0] || null; };
+  let root = await versions(slug).catch(() => null);
+  if (!root) { const s = await (await fetch(`${api}/search?query=${encodeURIComponent(slug)}&limit=10&facets=${q([['project_type:mod'], ['versions:' + mc], ['categories:' + loader]])}`, H)).json().catch(() => ({})); const hit = (s.hits || []).find((x) => x.title.toLowerCase() === slug) || (s.hits || [])[0]; if (hit) root = await versions(hit.project_id).catch(() => null); }
+  if (!root) return null;
+  const walk = async (v) => {
+    if (!v || seen.has(v.project_id)) return; seen.add(v.project_id);
+    const f = (v.files || []).find((x) => x.primary) || (v.files || [])[0];
+    if (f) { const name = `zz-opt-${tag}-` + f.filename.replace(/[^\w.+-]/g, '_'); await download(f.url, path.join(cdir, name)); got.push(name); }
+    for (const d of v.dependencies || []) { if (d.dependency_type !== 'required' || !d.project_id) continue; let dv = null; try { dv = d.version_id ? await (await fetch(`${api}/version/${d.version_id}`, H)).json() : await versions(d.project_id); } catch {} if (dv && dv.files) await walk(dv); }
+  };
+  await walk(root); fs.writeFileSync(idx, JSON.stringify(got)); return { dir: cdir, files: got };
+}
+async function ensureOptionalMods(profile, lprof) {
+  const dir = path.join(profileDir(profile), 'mods'); fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (/^zz-opt-/i.test(f)) { try { fs.unlinkSync(path.join(dir, f)); } catch {} }
+  if (!profile.hotwire && !profile.cheat) return;
+  if (lprof.loader !== 'fabric') { send('game:log', '[Optional] Hotwire/Cheat-Modus gibt es nur für Fabric-Profile.'); return; }
+  const mc = profile.mcVersion, put = (r) => { for (const f of r.files) fs.copyFileSync(path.join(r.dir, f), path.join(dir, f)); };
+  if (profile.hotwire) {
+    send('game:state', { status: 'loader', text: 'Lade Hotwire…' });
+    const r = await mrSet('hotwire', mc, 'fabric', 'hotwire').catch((e) => { send('game:log', '[Hotwire] ' + e.message); return null; });
+    if (r) put(r); else send('game:log', `[Hotwire] Keine Version für ${mc} gefunden.`);
+  }
+  if (profile.cheat) {
+    send('game:state', { status: 'loader', text: 'Lade Meteor Client…' });
+    const jar = path.join(MOD_CACHE, `opt-meteor-${mc}.jar`);
+    try {
+      if (!fs.existsSync(jar) || fs.statSync(jar).size < 500000) { await download(`https://meteorclient.com/api/download?version=${encodeURIComponent(mc)}`, jar); const b = fs.readFileSync(jar); if (b.length < 500000 || b[0] !== 0x50 || b[1] !== 0x4b) { fs.unlinkSync(jar); throw new Error('keine gültige Datei erhalten'); } }
+      fs.copyFileSync(jar, path.join(dir, 'zz-opt-meteor-client.jar'));
+      const fa = await mrSet('fabric-api', mc, 'fabric', 'fabricapi').catch(() => null); if (fa) put(fa);
+    } catch (e) { send('game:log', `[Meteor] Für ${mc} nicht verfügbar: ${e.message}`); }
+  }
+}
 async function launchGame(profileId, server) {
   if (launcher) throw new Error('Das Spiel läuft bereits.');
   if (blockingAnn()) throw new Error('Der Start ist gerade gesperrt (Wartung oder Pflicht-Update).');
@@ -575,6 +614,7 @@ async function launchGame(profileId, server) {
     else if (state.settings.riftMod !== false && profile.loader === 'neoforge' && (await fetchRiftMod(profile.mcVersion, 'neoforge'))) riftMod = 'neoforge';
     const [authorization, javaPath, loader] = await Promise.all([getAuthorization(), javaP, prepareLoader(lprof, javaP)]);
     if (riftMod) { try { await ensureIntroMod(profile, riftMod); } catch (e) { send('game:log', '[Intro] ' + e.message); } }
+    try { await ensureOptionalMods(profile, lprof); } catch (e) { send('game:log', '[Optional] ' + e.message); }
     if (riftMod) { try { installRiftMod(profile, profile.mcVersion, riftMod); } catch (e) { send('game:log', '[Rift-Mod] ' + e.message); } }
     fs.mkdirSync(profileDir(profile), { recursive: true });
     const useF11 = process.platform === 'win32' && state.settings.fullscreen !== false && !!(overlay && overlay.cfg().enabled);   // Vollbild erst nach dem Laden (F11), damit kein schwarzes Fenster aufblitzt
@@ -859,9 +899,9 @@ h('auth:logout', () => { state.account = null; authCache = null; save(); return 
 h('profiles:save', (p) => {
   if (!p.name || !p.mcVersion) throw new Error('Name und Version nötig.');
   const existing = p.id && getProfile(p.id);
-  if (existing) Object.assign(existing, { name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram });
+  if (existing) Object.assign(existing, { name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram, hotwire: !!p.hotwire, cheat: !!p.cheat });
   else {
-    const np = { id: crypto.randomUUID(), name: p.name, mcVersion: p.mcVersion, loader: p.loader || 'vanilla', ram: p.ram || 4, installed: [] };
+    const np = { id: crypto.randomUUID(), name: p.name, mcVersion: p.mcVersion, loader: p.loader || 'vanilla', ram: p.ram || 4, installed: [], hotwire: !!p.hotwire, cheat: !!p.cheat };
     state.profiles.push(np); state.selectedProfile = np.id;
   }
   save(); return publicState();
