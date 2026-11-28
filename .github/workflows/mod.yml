@@ -71,7 +71,7 @@ jobs:
         run: |
           find / -name 'minecraft*.jar' -size +5M 2>/dev/null | head -12 > jars.txt
           J=$(grep 'minecraft-merged' jars.txt | head -1)
-          { cat jars.txt; for j in $J; do for c in com.mojang.blaze3d.platform.InputConstants com.mojang.blaze3d.platform.Window net.minecraft.client.Minecraft net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.level.Level net.minecraft.client.KeyMapping; do echo "=== $c ($j)"; javap -p -cp "$j" $c 2>&1 | head -400; done; done; } > inspect2.txt 2>&1 || true
+          { cat jars.txt; for j in $J; do for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.Hud net.minecraft.client.gui.components.PlayerFaceExtractor net.minecraft.client.gui.components.PlayerFaceRenderer net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.EditBox net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraft.client.gui.screens.inventory.InventoryScreen net.minecraft.client.DeltaTracker; do echo "=== $c ($j)"; javap -p -cp "$j" $c 2>&1 | head -400; done; done; } > inspect2.txt 2>&1 || true
           cat inspect2.txt >> inspect.txt || true
       - name: Diagnose veroeffentlichen
         if: always()
