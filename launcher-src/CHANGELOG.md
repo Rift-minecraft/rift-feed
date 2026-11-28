@@ -27,3 +27,8 @@
 - Fix: the same update prompted again after installing – update popup is marked as seen when you click Update; if a hot update fails to start, the next launcher start shows the reason (needs the new installer for the loader part).
 - New: .mrpack import also in the Mods tab. Mod install: required dependencies listed only by version ID are installed too.
 - New: Mods tab drag & drop. Drop .jar (Mods tab), .zip (resource packs/shaders/data packs tab) or .mrpack (any tab, creates a new profile) onto the window.
+
+## 2.2.0
+- New: "My mods" manager (per-mod Update button, version switcher incl. downgrade, enable/disable switch, remove, filter, Update all).
+- New: profile templates (PvP, Survival Plus, Shader, Minimal) for any MC version.
+- New: share a profile via a 10-char code or a Minecraft-style chunk image that can be scanned/dropped in (needs updated cloud worker.js).

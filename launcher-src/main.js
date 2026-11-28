@@ -1412,3 +1412,86 @@ h('mods:addLocal', async (profileId, paths, type) => {
   }
   save(); return { ...res, state: publicState(), installed: p ? p.installed : [] };
 });
+
+/* ================== Mod-Verwaltung: Versionen, einzelne Updates, Aktiv-Schalter ================== */
+const sha1File = (f) => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
+h('mods:list', async (id) => {
+  const p = getProfile(id); if (!p) throw new Error('Profil nicht gefunden.');
+  const items = (p.installed || []).map((i) => { let hash = null; try { hash = sha1File(safeJoin(profileDir(p), i.file)); } catch {} return { ...i, hash, local: String(i.projectId).startsWith('local:'), disabled: /\.disabled$/i.test(i.file || '') }; });
+  const hashes = items.filter((i) => i.hash && !i.local).map((i) => i.hash); const cur = {}, latest = {};
+  if (hashes.length && await isOnline()) {
+    const post = (u, b) => getJSON(`${MR}${u}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(() => ({}));
+    Object.assign(cur, await post('/version_files', { hashes, algorithm: 'sha1' }));
+    for (const type of ['mod', 'other']) {
+      const hs = items.filter((i) => i.hash && !i.local && ((i.type === 'mod') === (type === 'mod'))).map((i) => i.hash); if (!hs.length) continue;
+      const body = { hashes: hs, algorithm: 'sha1', game_versions: [p.mcVersion] }; if (type === 'mod' && p.loader !== 'vanilla') body.loaders = [p.loader];
+      Object.assign(latest, await post('/version_files/update', body));
+    }
+  }
+  return items.map((i) => { const c = cur[i.hash], l = latest[i.hash]; return { projectId: i.projectId, title: i.title, type: i.type, icon: i.icon, file: path.basename(i.file || ''), local: i.local, disabled: i.disabled,
+    version: c ? { id: c.id, number: c.version_number } : null, latest: l && c && l.id !== c.id ? { id: l.id, number: l.version_number } : null }; });
+});
+h('mods:versions', async (id, projectId) => {
+  const p = getProfile(id); const item = p && (p.installed || []).find((i) => i.projectId === projectId); if (!item) throw new Error('Nicht gefunden.');
+  const qs = new URLSearchParams({ game_versions: JSON.stringify([p.mcVersion]) }); if (item.type === 'mod' && p.loader !== 'vanilla') qs.set('loaders', JSON.stringify([p.loader]));
+  const vs = await getJSON(`${MR}/project/${projectId}/version?${qs}`);
+  return vs.slice(0, 40).map((v) => ({ id: v.id, number: v.version_number, name: v.name, type: v.version_type, date: v.date_published }));
+});
+h('mods:setVersion', async (id, projectId, versionId) => {
+  const p = getProfile(id); const item = p && (p.installed || []).find((i) => i.projectId === projectId); if (!item) throw new Error('Nicht gefunden.');
+  const v = await getJSON(`${MR}/version/${encodeURIComponent(versionId)}`); if (v.project_id !== projectId) throw new Error('Version gehört nicht zu diesem Mod.');
+  const f = v.files.find((x) => x.primary) || v.files[0]; if (!f || !/^https:\/\/(cdn\.modrinth\.com|github\.com)\//.test(f.url)) throw new Error('Keine Datei.');
+  const dest = safeJoin(path.join(profileDir(p), TYPE_DIR[item.type] || 'mods'), f.filename); await download(f.url, dest);
+  if (f.hashes?.sha1 && sha1File(dest) !== f.hashes.sha1) { fs.rmSync(dest, { force: true }); throw new Error('Prüfsumme falsch – Download verworfen.'); }
+  const old = safeJoin(profileDir(p), item.file); if (old !== dest) { try { fs.unlinkSync(old); } catch {} }
+  item.file = path.relative(profileDir(p), dest); save(); return v.version_number;
+});
+h('mods:toggle', (id, projectId) => {
+  const p = getProfile(id); const item = p && (p.installed || []).find((i) => i.projectId === projectId); if (!item) throw new Error('Nicht gefunden.');
+  const cur = safeJoin(profileDir(p), item.file), off = /\.disabled$/i.test(cur), next = off ? cur.replace(/\.disabled$/i, '') : cur + '.disabled';
+  fs.renameSync(cur, next); item.file = path.relative(profileDir(p), next); save(); return !off;
+});
+
+/* ================== Profil-Vorlagen ================== */
+const TEMPLATES = {
+  pvp: { name: 'PvP / Leistung', ram: 4, mods: ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast'] },
+  survival: { name: 'Survival Plus', ram: 4, mods: ['sodium', 'lithium', 'iris', 'journeymap', 'appleskin', 'jade'] },
+  shader: { name: 'Shader-Look', ram: 6, mods: ['sodium', 'iris'], shaders: ['complementary-reimagined'] },
+  minimal: { name: 'Minimal (schnell)', ram: 3, mods: ['sodium', 'lithium'] },
+};
+h('profiles:fromTemplate', async (tid, mcVersion) => {
+  const t = TEMPLATES[tid]; if (!t || !mcVersion) throw new Error('Vorlage oder Version fehlt.');
+  const profile = { id: crypto.randomUUID(), name: `${t.name} ${mcVersion}`.slice(0, 40), mcVersion, loader: 'fabric', ram: t.ram, installed: [] }; const miss = [];
+  for (const s of t.mods) { try { await installProject(profile, s, 'mod'); } catch (e) { miss.push(s); } }
+  for (const s of t.shaders || []) { try { await installProject(profile, s, 'shader'); } catch (e) { miss.push(s); } }
+  state.profiles.push(profile); state.selectedProfile = profile.id; save(); return { state: publicState(), miss };
+});
+
+/* ================== Profil teilen (Code + Chunk-Bild) ================== */
+h('profiles:share', async (id) => {
+  const p = getProfile(id); if (!p) throw new Error('Profil nicht gefunden.');
+  const items = []; const list = await (async () => { const rows = []; for (const i of p.installed || []) { if (String(i.projectId).startsWith('local:') || !i.file) continue; let hash = null; try { hash = sha1File(safeJoin(profileDir(p), i.file)); } catch {} rows.push({ i, hash }); } return rows; })();
+  let cur = {}; const hashes = list.map((r) => r.hash).filter(Boolean);
+  if (hashes.length) cur = await getJSON(`${MR}/version_files`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hashes, algorithm: 'sha1' }) }).catch(() => ({}));
+  for (const { i, hash } of list) items.push({ p: i.projectId, v: cur[hash]?.id || null, t: i.type, n: i.title, d: /\.disabled$/i.test(i.file) ? 1 : 0 });
+  const r = await friendCall('POST', '/v1/pshare', { n: p.name, mc: p.mcVersion, l: p.loader, lv: p.loaderVersion || null, ram: p.ram || 4, hw: !!p.hotwire, items });
+  if (!r || !r.code) throw new Error((r && r.error) || 'Teilen fehlgeschlagen.'); return r.code;
+});
+h('profiles:importCode', async (code) => {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); if (code.length !== 10) throw new Error('Der Code hat 10 Zeichen.');
+  const s = await friendCall('GET', '/v1/pshare/' + code); if (!s || !s.mc) throw new Error((s && s.error) || 'Code nicht gefunden.');
+  const profile = { id: crypto.randomUUID(), name: String(s.n || 'Geteiltes Profil').slice(0, 40), mcVersion: s.mc, loader: s.l || 'fabric', loaderVersion: s.lv || undefined, ram: s.ram || 4, installed: [], hotwire: !!s.hw }; const miss = [];
+  let n = 0;
+  for (const it of (s.items || []).slice(0, 300)) {
+    n++; send('install:progress', { text: `Profil importieren ${n}/${s.items.length}: ${it.n}` });
+    try {
+      if (!TYPE_DIR[it.t]) { miss.push(it.n); continue; }
+      let v = null; if (it.v) { try { v = await getJSON(`${MR}/version/${encodeURIComponent(it.v)}`); } catch {} }
+      if (!v) v = await pickVersion(it.p, profile, it.t); if (!v) { miss.push(it.n); continue; }
+      const f = v.files.find((x) => x.primary) || v.files[0]; const dest = safeJoin(path.join(profileDir(profile), TYPE_DIR[it.t]), f.filename + (it.d ? '.disabled' : ''));
+      await download(f.url, dest); const proj = await getJSON(`${MR}/project/${it.p}`).catch(() => ({}));
+      profile.installed.push({ projectId: it.p, title: it.n, type: it.t, file: path.relative(profileDir(profile), dest), icon: proj.icon_url || null });
+    } catch (e) { miss.push(it.n); }
+  }
+  state.profiles.push(profile); state.selectedProfile = profile.id; save(); return { state: publicState(), miss };
+});

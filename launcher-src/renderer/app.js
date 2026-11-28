@@ -8,7 +8,7 @@ let view = 'play';
 let game = { status: 'idle', text: '', pct: 0, log: [] };
 let viewer = null;
 let accountProfile = null; // Minecraft-Profil (Skin/Capes) bei MS-Login
-let mrState = { type: 'mod', query: '', hits: [], loading: false, provider: 'modrinth' }, mrSeq = 0;
+let mrState = { view: 'browse', type: 'mod', query: '', hits: [], loading: false, provider: 'modrinth' }, mrSeq = 0;
 
 function toast(msg, err = false) {
   const ok = !err && /^(✓|Installiert|Gespeichert|Importiert|Kopiert|Freund hinzugefügt|Modpack|Neu:|Update|Intro an|Cloud-Adresse|Code kopiert|Entfernt|\d+ Mod)/i.test(msg);
@@ -295,18 +295,20 @@ function publishCosmetics() {
 let mcVersions = null, versionImgs = null;
 async function versions() { return (mcVersions ||= await api('versions:minecraft')); }
 async function renderProfiles() {
-  content.innerHTML = `<h2>Profile <span style="margin-left:auto" class="row"><button class="b" id="impMr">⬆ Modpack (.mrpack) importieren</button><button class="b primary" id="newP">+ Neue Version</button></span></h2><div class="plist" id="plist"></div>`;
+  content.innerHTML = `<h2>Profile <span style="margin-left:auto" class="row"><button class="b" id="tplB">Vorlagen</button><button class="b" id="codeB">Code einlösen</button><button class="b" id="impMr">⬆ Modpack (.mrpack) importieren</button><button class="b primary" id="newP">+ Neue Version</button></span></h2><div class="plist" id="plist"></div>`;
   $('#impMr').onclick = guard(async () => { const s = await api('modpack:importFile'); if (s) { S = s; renderChrome(); toast('Modpack importiert.'); renderProfiles(); } });
+  $('#tplB').onclick = openTemplates; $('#codeB').onclick = openImport;
   const list = $('#plist');
   if (!S.profiles.length) list.innerHTML = '<div class="empty">Noch keine Profile. Wähle eine Minecraft-Version oder installiere ein Modpack über „Mods“.</div>';
   for (const p of S.profiles) {
     const el = document.createElement('div');
     el.className = 'card profile' + (p.id === S.selectedProfile ? ' sel' : '');
     el.innerHTML = `<h3>${esc(p.name)}</h3><div class="row"><span class="tag">${esc(p.mcVersion)}</span><span class="tag">${esc(LOADERS[p.loader] || p.loader)}</span><span class="tag">${p.ram || 4} GB</span><span class="tag">${(p.installed || []).length} Inhalte</span></div>
-      <div class="row"><button class="b" data-a="edit">Ändern</button><button class="b" data-a="open">Ordner</button><button class="b danger" data-a="del">Löschen</button></div>`;
+      <div class="row"><button class="b" data-a="edit">Ändern</button><button class="b" data-a="share">Teilen</button><button class="b" data-a="open">Ordner</button><button class="b danger" data-a="del">Löschen</button></div>`;
     el.onclick = guard(async (e) => {
       const a = e.target.dataset.a;
       if (a === 'edit') return go('picker', p);
+      if (a === 'share') return openShare(p);
       if (a === 'open') return api('profiles:openFolder', p.id);
       if (a === 'del') { if (confirm(`Profil „${p.name}“ inkl. aller Dateien löschen?`)) { S = await api('profiles:delete', p.id); go('profiles'); } return; }
       S = await api('profiles:select', p.id); go('profiles');
@@ -410,6 +412,7 @@ function renderModsChooser() {
 async function renderMods() {
   if (!modsTarget || (modsTarget !== '*' && !S.profiles.find((x) => x.id === modsTarget))) return renderModsChooser();
   const p = modsTarget === '*' ? null : profile();
+  if (p && mrState.view === 'manage') return renderManage(p);
   content.innerHTML = `<h2><select id="prov" style="font:inherit;font-weight:700;background:transparent;color:inherit;border:0;cursor:pointer"><option value="modrinth" ${mrState.provider === 'modrinth' ? 'selected' : ''}>Modrinth</option><option value="curseforge" ${mrState.provider === 'curseforge' ? 'selected' : ''}>CurseForge</option></select> <small>${p ? 'Ziel: ' + esc(p.name) + ' (' + esc(p.mcVersion) + ', ' + esc(LOADERS[p.loader]) + ')' : 'Kein Profil gewählt – Modpacks erstellen ein eigenes'}</small></h2>
     <div class="tabs">${Object.entries(MR_TABS).map(([k, v]) => `<div class="tab ${k === mrState.type ? 'active' : ''}" data-t="${k}">${v}</div>`).join('')}</div>
     <div class="row" style="margin-bottom:14px"><input id="q" style="flex:1" placeholder="Suchen…" value="${esc(mrState.query)}"><label class="row mute"><input type="checkbox" id="flt" checked style="min-width:0"> Nur kompatibel</label><button class="b primary" id="go">Suchen</button><button class="b" id="mimp" title="Eigene Modpack-Datei (.mrpack) importieren">⬆ .mrpack</button></div>
@@ -431,7 +434,8 @@ async function renderMods() {
   content.querySelector('h2').insertAdjacentHTML('beforeend', '<button class="b" id="mchg" style="margin-left:auto">Profil wechseln</button>');
   $('#mchg').onclick = () => { modsTarget = null; renderModsChooser(); };
   if (p) {
-    $('#mchg').insertAdjacentHTML('beforebegin', '<button class="b" id="mupd" style="margin-left:auto">Updates prüfen</button>'); $('#mchg').style.marginLeft = '8px';
+    $('#mchg').insertAdjacentHTML('beforebegin', '<button class="b primary" id="mmanage" style="margin-left:auto">Meine Mods verwalten</button><button class="b" id="mupd" style="margin-left:8px">Updates prüfen</button>'); $('#mchg').style.marginLeft = '8px';
+    $('#mmanage').onclick = () => { mrState.view = 'manage'; renderMods(); };
     $('#mupd').onclick = guard(async () => {
       const b = $('#mupd'); b.disabled = true; b.textContent = 'Prüfe…';
       try {
