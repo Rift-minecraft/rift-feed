@@ -35,3 +35,4 @@
 - New: "Moments" (profile card): press N in game to mark a moment; launcher shows it with the nearest screenshot.
 - New in-game widget: CPS (left | right clicks per second; sampled per tick).
 - New (admin): admins can start the game during maintenance/mandatory-update lock; "Install locally" button in Admin → Update installs a ZIP only on this PC (not sent to players).
+- Fix: Hotwire now loads from Modrinth project 'irenehotwire' (Fabric, 1.21.1-1.21.11 and 26.x).

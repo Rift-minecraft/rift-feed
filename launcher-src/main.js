@@ -588,7 +588,7 @@ async function ensureOptionalMods(profile, lprof) {
   const mc = profile.mcVersion, put = (r) => { for (const f of r.files) fs.copyFileSync(path.join(r.dir, f), path.join(dir, f)); };
   if (profile.hotwire) {
     send('game:state', { status: 'loader', text: 'Lade Hotwire…' });
-    const r = await mrSet('hotwire', mc, 'fabric', 'hotwire').catch((e) => { send('game:log', '[Hotwire] ' + e.message); return null; });
+    const r = await mrSet('irenehotwire', mc, 'fabric', 'hotwire').catch((e) => { send('game:log', '[Hotwire] ' + e.message); return null; });
     if (r) put(r); else send('game:log', `[Hotwire] Keine Version für ${mc} gefunden.`);
   }
   if (profile.cheat) {
