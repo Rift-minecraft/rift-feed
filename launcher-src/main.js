@@ -1387,3 +1387,28 @@ function createWindow() {
 }
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());
+
+
+/* Drag & Drop im Mods-Tab: eigene Dateien ins Profil legen (.jar -> Mods, .zip -> Resource/Shader/Data Packs, .mrpack -> neues Profil) */
+h('mods:addLocal', async (profileId, paths, type) => {
+  const p = profileId && profileId !== '*' ? getProfile(profileId) : null;
+  const dirName = TYPE_DIR[type] || 'mods', res = { added: [], skipped: [], packs: 0 };
+  for (const fp of (Array.isArray(paths) ? paths : []).slice(0, 200)) {
+    const ext = path.extname(String(fp)).toLowerCase(), base = path.basename(String(fp));
+    try {
+      if (!fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.skipped.push(base); continue; }
+      if (ext === '.mrpack') {
+        const tmp = path.join(DATA, 'tmp_' + crypto.randomBytes(4).toString('hex') + '.mrpack'); fs.copyFileSync(fp, tmp); const nm = base.replace(/\.mrpack$/i, '').slice(0, 40);
+        try { await importMrpack(tmp, nm, [{ title: nm, type: 'modpack' }]); res.packs++; } finally { try { fs.unlinkSync(tmp); } catch {} }
+        continue;
+      }
+      const ok = p && ((type === 'mod' && ext === '.jar') || (!['mod', 'modpack'].includes(type) && ext === '.zip'));
+      if (!ok) { res.skipped.push(base); continue; }
+      const d = path.join(profileDir(p), dirName); fs.mkdirSync(d, { recursive: true });
+      const dest = safeJoin(d, base.replace(/[^\w.+() -]/g, '_')); fs.copyFileSync(fp, dest);
+      p.installed = (p.installed || []).filter((i) => i.projectId !== 'local:' + base);
+      p.installed.push({ projectId: 'local:' + base, title: base, type, file: path.relative(profileDir(p), dest), icon: null }); res.added.push(base);
+    } catch (e) { res.skipped.push(base); }
+  }
+  save(); return { ...res, state: publicState(), installed: p ? p.installed : [] };
+});

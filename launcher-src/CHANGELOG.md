@@ -26,3 +26,4 @@
 - New: toasts and invitations redesigned (icons, progress bar, bounce in/out).
 - Fix: the same update prompted again after installing – update popup is marked as seen when you click Update; if a hot update fails to start, the next launcher start shows the reason (needs the new installer for the loader part).
 - New: .mrpack import also in the Mods tab. Mod install: required dependencies listed only by version ID are installed too.
+- New: Mods tab drag & drop. Drop .jar (Mods tab), .zip (resource packs/shaders/data packs tab) or .mrpack (any tab, creates a new profile) onto the window.

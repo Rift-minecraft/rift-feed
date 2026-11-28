@@ -413,8 +413,21 @@ async function renderMods() {
   content.innerHTML = `<h2><select id="prov" style="font:inherit;font-weight:700;background:transparent;color:inherit;border:0;cursor:pointer"><option value="modrinth" ${mrState.provider === 'modrinth' ? 'selected' : ''}>Modrinth</option><option value="curseforge" ${mrState.provider === 'curseforge' ? 'selected' : ''}>CurseForge</option></select> <small>${p ? 'Ziel: ' + esc(p.name) + ' (' + esc(p.mcVersion) + ', ' + esc(LOADERS[p.loader]) + ')' : 'Kein Profil gewählt – Modpacks erstellen ein eigenes'}</small></h2>
     <div class="tabs">${Object.entries(MR_TABS).map(([k, v]) => `<div class="tab ${k === mrState.type ? 'active' : ''}" data-t="${k}">${v}</div>`).join('')}</div>
     <div class="row" style="margin-bottom:14px"><input id="q" style="flex:1" placeholder="Suchen…" value="${esc(mrState.query)}"><label class="row mute"><input type="checkbox" id="flt" checked style="min-width:0"> Nur kompatibel</label><button class="b primary" id="go">Suchen</button><button class="b" id="mimp" title="Eigene Modpack-Datei (.mrpack) importieren">⬆ .mrpack</button></div>
+    <div class="dz2" id="dzm"><b>⬇ Dateien hier ablegen</b> <span class="mute">${mrState.type === 'mod' ? '.jar-Mods' : mrState.type === 'modpack' ? '.mrpack-Modpacks' : '.zip-Pakete'} oder .mrpack – per Drag &amp; Drop ins Fenster ziehen</span></div>
     <div class="mr"><div id="hits"></div><div><h2 style="font-size:13px">Installiert</h2><div class="card" id="inst" style="padding:6px"></div></div></div>`;
   content.querySelectorAll('.tab').forEach((t) => (t.onclick = () => { mrState.type = t.dataset.t; mrState.query = $('#q').value; renderMods(); }));
+  { const dz = $('#dzm'); let depth = 0;   // Drag & Drop: ganzes Fenster ist die Ablagefläche
+    const has = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    content.ondragenter = (e) => { if (has(e)) { depth++; dz.classList.add('over'); } };
+    content.ondragleave = (e) => { if (has(e) && --depth <= 0) { depth = 0; dz.classList.remove('over'); } };
+    content.ondragover = (e) => { if (has(e)) e.preventDefault(); };
+    content.ondrop = guard(async (e) => {
+      if (!has(e)) return; e.preventDefault(); depth = 0; dz.classList.remove('over');
+      const paths = [...e.dataTransfer.files].map((f) => rift.pathOf(f)).filter(Boolean); if (!paths.length) throw new Error('Dateipfad nicht lesbar.');
+      const r = await api('mods:addLocal', modsTarget, paths, mrState.type); S = r.state; renderChrome();
+      toast(`${r.added.length ? r.added.length + ' hinzugefügt' : ''}${r.packs ? (r.added.length ? ', ' : '') + r.packs + ' Modpack importiert' : ''}${r.skipped.length ? ((r.added.length || r.packs) ? ' · ' : '') + r.skipped.length + ' übersprungen (falscher Typ?)' : ''}` || 'Nichts hinzugefügt.');
+      renderMods();
+    }); }
   content.querySelector('h2').insertAdjacentHTML('beforeend', '<button class="b" id="mchg" style="margin-left:auto">Profil wechseln</button>');
   $('#mchg').onclick = () => { modsTarget = null; renderModsChooser(); };
   if (p) {
@@ -1314,3 +1327,6 @@ async function syncCatalog() {
     await api('catalog:save', out);
   } catch {}
 }
+
+/* Dateien, die außerhalb einer Ablagefläche fallen gelassen werden, dürfen das Fenster nicht auf die Datei navigieren */
+window.addEventListener('dragover', (e) => e.preventDefault()); window.addEventListener('drop', (e) => e.preventDefault());
