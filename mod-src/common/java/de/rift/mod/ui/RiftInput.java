@@ -3,7 +3,7 @@ package de.rift.mod.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import de.rift.mod.RiftLog;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import de.rift.mod.Compat;
 
 /** Tasten-Abfrage ohne Fabric-API: Menü (Rechts-Shift) und Marker (Mausrad-Klick). */
 public final class RiftInput {
@@ -14,20 +14,19 @@ public final class RiftInput {
     public static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
         RiftConfig c = RiftConfig.get();
-        long win = mc.getWindow().handle();
-        boolean m = GLFW.glfwGetKey(win, c.menuKey) == GLFW.GLFW_PRESS;
-        if (m && !menuDown && mc.screen == null) mc.setScreen(new RiftMenuScreen());
+        boolean m = Compat.keyDown(c.menuKey);
+        if (m && !menuDown && mc.screen == null) Compat.setScreen(mc, new RiftMenuScreen());
         menuDown = m;
         boolean k = false;
-        if (c.markerMouse >= 0) k = GLFW.glfwGetMouseButton(win, c.markerMouse) == GLFW.GLFW_PRESS;
-        if (c.markerKey > 0) k |= GLFW.glfwGetKey(win, c.markerKey) == GLFW.GLFW_PRESS;
-        if (k && !markDown && mc.screen == null && RiftMarkers.nearestOwn(mc, 10) != null && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_LEFT_CONTROL) != GLFW.GLFW_PRESS) mc.setScreen(new RiftMarkerEdit(RiftMarkers.nearestOwn(mc, 10)));
-        else if (k && !markDown && mc.screen == null) RiftMarkers.place(mc, GLFW.glfwGetKey(win, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS);
+        if (c.markerMouse >= 0) k = Compat.mouseDown(c.markerMouse);
+        if (c.markerKey > 0) k |= Compat.keyDown(c.markerKey);
+        if (k && !markDown && mc.screen == null && RiftMarkers.nearestOwn(mc, 10) != null && !Compat.keyDown(Compat.KEY_LEFT_CONTROL)) Compat.setScreen(mc, new RiftMarkerEdit(RiftMarkers.nearestOwn(mc, 10)));
+        else if (k && !markDown && mc.screen == null) RiftMarkers.place(mc, Compat.keyDown(Compat.KEY_LEFT_CONTROL));
         markDown = k;
-        boolean e = GLFW.glfwGetKey(win, c.emoteKey) == GLFW.GLFW_PRESS;
-        if (e && !emoteDown && mc.screen == null) mc.setScreen(new RiftEmoteWheel());
+        boolean e = Compat.keyDown(c.emoteKey);
+        if (e && !emoteDown && mc.screen == null) Compat.setScreen(mc, new RiftEmoteWheel());
         emoteDown = e;
-        boolean co = c.coordKey > 0 && GLFW.glfwGetKey(win, c.coordKey) == GLFW.GLFW_PRESS;
+        boolean co = c.coordKey > 0 && Compat.keyDown(c.coordKey);
         if (co && !coordDown && mc.screen == null) {   // H: Position in den Chat (Dimension + Koordinaten)
             String d = String.valueOf(mc.level.dimension()); int s = d.lastIndexOf(':'), q = d.indexOf(']'); d = s >= 0 && q > s ? d.substring(s + 1, q) : "?";
             String msg = "Meine Position: " + mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ() + " (" + d + ")";

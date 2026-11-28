@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import de.rift.mod.Compat;
 
 /** Marker bearbeiten: Name, Symbol, Farbe, Loeschen. */
 public class RiftMarkerEdit extends Screen {
@@ -59,8 +59,8 @@ public class RiftMarkerEdit extends Screen {
     }
     private void finish() { if (m.priv) { RiftConfig c = RiftConfig.get(); c.privateName = m.name; c.privateIcon = m.icon; c.save(); } else RiftMarkers.resend(m); onClose(); }
     @Override public boolean keyPressed(KeyEvent e) {
-        if (e.key() == GLFW.GLFW_KEY_ESCAPE) { finish(); return true; }
-        if (e.key() == GLFW.GLFW_KEY_ENTER) { finish(); return true; }
+        if (e.key() == Compat.KEY_ESCAPE) { finish(); return true; }
+        if (e.key() == Compat.KEY_ENTER) { finish(); return true; }
         return super.keyPressed(e);
     }
 }

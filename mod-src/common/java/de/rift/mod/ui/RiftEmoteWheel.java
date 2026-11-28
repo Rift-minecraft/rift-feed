@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import de.rift.mod.Compat;
 
 import java.util.List;
 
@@ -31,7 +31,7 @@ public class RiftEmoteWheel extends Screen {
             double ang = Math.atan2(dy, dx) + Math.PI / 2; if (ang < 0) ang += 2 * Math.PI;
             hover = (int) Math.round(ang / (2 * Math.PI / ids.size())) % ids.size();
         }
-        if (GLFW.glfwGetKey(Minecraft.getInstance().getWindow().handle(), c.emoteKey) == GLFW.GLFW_RELEASE && System.currentTimeMillis() - opened > 250) { choose(); return; }
+        if (!Compat.keyDown(c.emoteKey) && System.currentTimeMillis() - opened > 250) { choose(); return; }
         RiftDraw.round(g, width / 2 - 22, height / 2 - 22, width / 2 + 22, height / 2 + 22, 22, RiftDraw.argb(0x0B0B10, 170));
         String ct = hover >= 0 ? RiftEmotes.NAMES.getOrDefault(ids.get(hover), ids.get(hover)) : "Emotes";
         RiftDraw.text(g, ct, width / 2 - RiftDraw.width(ct) / 2, height / 2 - 4, 0xFFFFFF);
@@ -49,5 +49,5 @@ public class RiftEmoteWheel extends Screen {
         if (h >= 0) RiftEmotes.playLocal(ids.get(h));
     }
     @Override public boolean mouseClicked(MouseButtonEvent e, boolean dbl) { choose(); return true; }
-    @Override public boolean keyPressed(KeyEvent e) { if (e.key() == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; } return super.keyPressed(e); }
+    @Override public boolean keyPressed(KeyEvent e) { if (e.key() == Compat.KEY_ESCAPE) { onClose(); return true; } return super.keyPressed(e); }
 }

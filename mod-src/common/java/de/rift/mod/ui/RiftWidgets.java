@@ -1,6 +1,7 @@
 package de.rift.mod.ui;
 
 import net.minecraft.client.Minecraft;
+import de.rift.mod.Compat;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -79,10 +80,10 @@ public final class RiftWidgets {
         add("clock", "Uhrzeit", "Spiel-Info", (g, mc, x, y) -> one(g, x, y, "Zeit", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))));
         add("weather", "Wetter & Tageszeit", "Welt", (g, mc, x, y) -> {
             if (mc.level == null) return one(g, x, y, "Wetter", "-");
-            long t = mc.level.getDayTime() % 24000L; boolean night = t >= 13000 && t < 23000;
+            long t = Compat.dayTime(mc.level) % 24000L; boolean night = t >= 13000 && t < 23000;
             String w = mc.level.isThundering() ? "Gewitter" : mc.level.isRaining() ? "Regen" : "Klar";
             String[] moon = {"Vollmond", "abn. 3/4", "abn. 1/2", "abn. 1/4", "Neumond", "zun. 1/4", "zun. 1/2", "zun. 3/4"};
-            long day = mc.level.getDayTime() / 24000L;
+            long day = Compat.dayTime(mc.level) / 24000L;
             return lines(g, x, y, w + " · " + (night ? "Nacht" : "Tag"), night ? "Mond: " + moon[(int) (day % 8)] + (t < 23000 ? " · Schlafen möglich" : "") : "Nacht in " + ((13000 - t) / 20) + " s");
         });
         add("stats", "Statistik (Zeit & Tode)", "Spiel-Info", (g, mc, x, y) -> {
@@ -106,7 +107,7 @@ public final class RiftWidgets {
             return new int[]{w, w};
         });
         add("worldtime", "Weltzeit", "Spiel-Info", (g, mc, x, y) -> {
-            long t = mc.level == null ? 0 : (mc.level.getDayTime() % 24000L); long h = (t / 1000 + 6) % 24, m = (t % 1000) * 60 / 1000;
+            long t = mc.level == null ? 0 : (Compat.dayTime(mc.level) % 24000L); long h = (t / 1000 + 6) % 24, m = (t % 1000) * 60 / 1000;
             return one(g, x, y, "Welt", String.format("%02d:%02d", h, m));
         });
         add("playtime", "Spielzeit", "Spiel-Info", (g, mc, x, y) -> {

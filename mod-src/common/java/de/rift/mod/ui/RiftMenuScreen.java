@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import de.rift.mod.Compat;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,7 +54,7 @@ public class RiftMenuScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float delta) {
         hits.clear(); RiftConfig c = RiftConfig.get();
         float a = Math.min(1f, (System.currentTimeMillis() - openAt) / 180f);
-        if (GLFW.glfwGetKey(net.minecraft.client.Minecraft.getInstance().getWindow().handle(), c.menuKey) == GLFW.GLFW_RELEASE) released = true;
+        if (!Compat.keyDown(c.menuKey)) released = true;
         // grosse Box um alles (leicht durchsichtig, dahinter unscharf)
         if (c.menuStyle == 1) { RiftDraw.round(g, 5, 5, width - 5, height - 5, 14, RiftDraw.argb(c.accent, (int) (70 * a))); RiftDraw.round(g, 6, 6, width - 6, height - 6, 13, RiftDraw.argb(0x07080D, (int) (200 * a))); }
         else RiftDraw.round(g, 6, 6, width - 6, height - 6, 8, RiftDraw.argb(0x07080D, (int) (150 * a)));
@@ -85,7 +85,7 @@ public class RiftMenuScreen extends Screen {
         int bw = 128, bx = width - bw - 14, by = height - 24; boolean bh = mx >= bx && mx < bx + bw && my >= by && my < by + 16;
         RiftDraw.round(g, bx, by, bx + bw, by + 16, 4, bh ? RiftDraw.argb(c.accent, 110) : 0x40FFFFFF);
         RiftDraw.text(g, "\u2039 Zurück zum Spielmenü", bx + (bw - RiftDraw.width("\u2039 Zurück zum Spielmenü")) / 2, by + 4, 0xFFFFFF);
-        hit(bx, by, bx + bw, by + 16, () -> net.minecraft.client.Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)));
+        hit(bx, by, bx + bw, by + 16, () -> Compat.setScreen(net.minecraft.client.Minecraft.getInstance(), new net.minecraft.client.gui.screens.PauseScreen(true)));
     }
 
     /* ---------------- Widgets ---------------- */
@@ -212,7 +212,7 @@ public class RiftMenuScreen extends Screen {
         }
     }
     private String bindName(RiftConfig c) {
-        if (c.markerKey > 0) { String n = GLFW.glfwGetKeyName(c.markerKey, 0); return "Taste: " + (n == null ? String.valueOf(c.markerKey) : n.toUpperCase()); }
+        if (c.markerKey > 0) { String n = Compat.keyName(c.markerKey); return "Taste: " + (n == null ? String.valueOf(c.markerKey) : n.toUpperCase()); }
         return c.markerMouse == 2 ? "Mausrad-Klick" : c.markerMouse >= 0 ? "Maustaste " + (c.markerMouse + 1) : "Aus";
     }
 
@@ -366,9 +366,9 @@ public class RiftMenuScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent e) {
         int k = e.key(); RiftConfig c = RiftConfig.get();
-        if (tab == 2 && nameBox != null && nameBox.isFocused() && k != GLFW.GLFW_KEY_ESCAPE) return super.keyPressed(e);
-        if (capturing) { if (k != GLFW.GLFW_KEY_ESCAPE) { c.markerKey = k; c.markerMouse = -1; c.save(); } capturing = false; return true; }
-        if (k == GLFW.GLFW_KEY_ESCAPE || (k == c.menuKey && released)) { onClose(); return true; }
+        if (tab == 2 && nameBox != null && nameBox.isFocused() && k != Compat.KEY_ESCAPE) return super.keyPressed(e);
+        if (capturing) { if (k != Compat.KEY_ESCAPE) { c.markerKey = k; c.markerMouse = -1; c.save(); } capturing = false; return true; }
+        if (k == Compat.KEY_ESCAPE || (k == c.menuKey && released)) { onClose(); return true; }
         if (k == c.menuKey) return true;
         return super.keyPressed(e);
     }
