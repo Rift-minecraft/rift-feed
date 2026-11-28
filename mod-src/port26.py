@@ -16,5 +16,7 @@ for f in root.rglob('*.java'):
     if f.name in ('GuiMixin.java', 'GuiBossMixin.java'):
         t = t.replace('net.minecraft.client.gui.Gui;', 'net.minecraft.client.gui.Hud;').replace('@Mixin(Gui.class)', '@Mixin(Hud.class)')
         t = t.replace('method = "render"', 'method = "extractRenderState"').replace('renderBossOverlay(', 'extractBossOverlay(')
+    t = t.replace('renderEntityInInventoryFollowsMouse(', 'extractEntityInInventoryFollowsMouse(')
+    t = t.replace('mc.options.hideGui', 'de.rift.mod.Compat.hideGui(mc)')
     t = t.replace('net.minecraft.client.gui.components.PlayerFaceRenderer.draw(', 'net.minecraft.client.gui.components.PlayerFaceExtractor.extractRenderState(')
     if t != o: f.write_text(t, encoding='utf-8')

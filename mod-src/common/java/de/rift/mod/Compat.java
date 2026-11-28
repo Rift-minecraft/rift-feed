@@ -59,6 +59,13 @@ public final class Compat {
         return null;
     }
 
+    /** GUI ausgeblendet (F1)? 1.21: options.hideGui, 26.x: gui.hud.isHidden(). */
+    public static boolean hideGui(Minecraft mc) {
+        try { return (boolean) mc.options.getClass().getField("hideGui").get(mc.options); } catch (Throwable ignored) {}
+        try { Object gui = Minecraft.class.getField("gui").get(mc); Object hud = gui.getClass().getField("hud").get(gui); return (boolean) hud.getClass().getMethod("isHidden").invoke(hud); } catch (Throwable ignored) {}
+        return false;
+    }
+
     /** Tageszeit in Ticks (0..23999 nach % 24000). */
     public static long dayTime(net.minecraft.world.level.Level l) {
         init(); if (l == null) return 0;
