@@ -20,6 +20,11 @@ public final class RiftPvp {
         } catch (Throwable t) { return false; }
     }
 
+    private static void chat(Minecraft mc, Component c) {
+        try { if (mc.player == null) return; mc.player.getClass().getMethod("displayClientMessage", Component.class, boolean.class).invoke(mc.player, c, false); return; } catch (Throwable ignored) {}
+        try { Object gui = Minecraft.class.getField("gui").get(mc); Object hud = gui.getClass().getField("hud").get(gui); Object chat = hud.getClass().getMethod("getChat").invoke(hud); chat.getClass().getMethod("addMessage", Component.class).invoke(chat, c); } catch (Throwable ignored) {}
+    }
+
     public static void apply(Minecraft mc) {
         Object o = mc.options; int ok = 0;
         if (set(o, "framerateLimit", 260)) ok++;
@@ -31,6 +36,6 @@ public final class RiftPvp {
         if (set(o, "biomeBlendRadius", 1)) ok++;
         if (set(o, "bobView", Boolean.FALSE)) ok++;
         try { o.getClass().getMethod("save").invoke(o); } catch (Throwable ignored) {}
-        try { if (mc.player != null) mc.player.displayClientMessage(Component.literal("§bRift §7PvP-Modus: " + ok + " Einstellungen für maximale Leistung gesetzt."), false); } catch (Throwable ignored) {}
+        chat(mc, Component.literal("§bRift §7PvP-Modus: " + ok + " Einstellungen für maximale Leistung gesetzt."));
     }
 }
