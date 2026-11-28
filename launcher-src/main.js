@@ -603,7 +603,7 @@ async function ensureOptionalMods(profile, lprof) {
 }
 async function launchGame(profileId, server) {
   if (launcher) throw new Error('Das Spiel läuft bereits.');
-  if (blockingAnn()) throw new Error('Der Start ist gerade gesperrt (Wartung oder Pflicht-Update).');
+  if (!state.admin && blockingAnn()) throw new Error('Der Start ist gerade gesperrt (Wartung oder Pflicht-Update).');
   const profile = getProfile(profileId);
   if (!profile) throw new Error('Kein Profil ausgewählt.');
   send('game:state', { status: 'starting', text: 'Bereite vor…' });

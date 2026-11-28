@@ -186,6 +186,19 @@ module.exports = function registerAdmin(ctx) {
     await gh('PUT', `/repos/${cfg.repo}/contents/cloud.json`, { message: 'Cloud-Adresse', branch: cfg.branch, sha, content: Buffer.from(JSON.stringify({ api: u, cfKey }, null, 2)).toString('base64') });
     setCloudApi(u, cfKey); return { api: u };
   });
+  /* Nur lokal: Paket bauen und bei diesem Admin als Hot-Update installieren, nichts wird an andere Spieler gesendet */
+  A('admin:localUpdate', async (o) => {
+    if (!o.filePath || !fs.existsSync(o.filePath) || !/\.zip$/i.test(o.filePath)) throw new Error('Bitte eine ZIP wählen.');
+    const [x, y, z] = curVersion().split('.').map(Number); const version = `${x}.${y}.${(z || 0) + 1}`;
+    const pkg = buildHotZip(o.filePath, version);
+    const hot = path.join(DATA, 'hot'), tmp = path.join(DATA, 'hot.new');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    new AdmZip(pkg.path).extractAllTo(tmp, true);
+    fs.writeFileSync(path.join(tmp, 'manifest.json'), JSON.stringify({ version, installedAt: new Date().toISOString(), local: true }));
+    fs.rmSync(hot, { recursive: true, force: true }); fs.renameSync(tmp, hot);
+    setTimeout(() => { app.relaunch(); app.exit(0); }, 600);
+    return { version };
+  });
   A('admin:publishUpdate', async (o) => {
     needRepo();
     const when = parseStart(o.startsAt);

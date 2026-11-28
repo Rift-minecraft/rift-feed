@@ -46,6 +46,7 @@ async function renderAdminUpdate() {
     <label class="row"><input type="checkbox" id="umust" style="min-width:0"> Pflicht-Update (Popup nicht schließbar, Spielstart gesperrt)</label>
     <label class="row"><input type="checkbox" id="ubeta" style="min-width:0"> Nur als <b>Beta</b> senden (nur Spieler mit „Beta-Updates“ in den Einstellungen bekommen es)</label>
     ${schedHtml('ustart')}
+    <button class="b big" id="uloc" disabled>Nur bei mir installieren (lokal, nicht senden)</button>
     <button class="b primary big" id="upub" disabled>Veröffentlichen &amp; an alle senden</button>
     <div class="upwrap" id="aw"><div class="uptop"><span id="astep">…</span><b id="apct">0%</b></div><div class="upbar"><i></i></div></div>
     <div id="ares"></div>
@@ -58,7 +59,8 @@ async function renderAdminUpdate() {
   };
   betaList();
   wireSched();
-  const setFile = (f) => { file = f; $('#dzT').textContent = f.name; $('#dzS').textContent = `${fmtSize(f.size)} · ${f.kind === 'exe' ? 'Installer (alle müssen neu installieren)' : 'Update-Paket (automatisch erstellt)'}`; $('#upub').disabled = false; };
+  const setFile = (f) => { file = f; $('#dzT').textContent = f.name; $('#dzS').textContent = `${fmtSize(f.size)} · ${f.kind === 'exe' ? 'Installer (alle müssen neu installieren)' : 'Update-Paket (automatisch erstellt)'}`; $('#upub').disabled = false; $('#uloc').disabled = f.kind === 'exe'; };
+  $('#uloc').onclick = guard(async () => { if (!file) return; $('#uloc').disabled = true; const r = await api('admin:localUpdate', { filePath: file.path }); toast('Lokal installiert (v' + r.version + '), starte neu…'); });
   $('#dz').onclick = guard(async () => { const f = await api('admin:pickFile'); if (f) setFile(f); });
   $('#dz').ondragover = (e) => { e.preventDefault(); $('#dz').classList.add('over'); };
   $('#dz').ondragleave = () => $('#dz').classList.remove('over');

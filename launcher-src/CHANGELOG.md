@@ -34,3 +34,4 @@
 - New: share a profile via a 10-char code or a Minecraft-style chunk image that can be scanned/dropped in (needs updated cloud worker.js).
 - New: "Moments" (profile card): press N in game to mark a moment; launcher shows it with the nearest screenshot.
 - New in-game widget: CPS (left | right clicks per second; sampled per tick).
+- New (admin): admins can start the game during maintenance/mandatory-update lock; "Install locally" button in Admin → Update installs a ZIP only on this PC (not sent to players).
