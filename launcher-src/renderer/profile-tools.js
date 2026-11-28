@@ -87,3 +87,9 @@ async function renderManage(p) {
   $('#mgAll').onclick = guard(async () => { const todo = rows.filter((r) => r.latest); $('#mgAll').disabled = true; let n = 0; for (const r of todo) { $('#mgAll').textContent = `Aktualisiere ${++n}/${todo.length}…`; try { await api('mods:setVersion', p.id, r.projectId, r.latest.id); } catch {} } toast(`${n} aktualisiert.`); load(); });
   load();
 }
+
+async function openMoments(p) {
+  const d = dlg(`<h3 style="margin:0 0 4px">Momente · ${esc(p.name)}</h3><div class="mute" style="margin-bottom:10px">Im Spiel Taste N drücken, um einen Moment zu markieren. Screenshots (F2) um die Zeit werden dazugelegt.</div><div id="momL" class="momgrid"><div class="empty">Lade…</div></div>`);
+  let list = []; try { list = await api('moments:list', p.id); } catch (e) { d.el.querySelector('#momL').textContent = e.message; return; }
+  d.el.querySelector('#momL').innerHTML = list.length ? list.map((m) => `<div class="mom">${m.img ? `<img src="${m.img}">` : '<div class="momno">kein Screenshot</div>'}<b>${new Date(m.t).toLocaleString('de-DE')}</b><small class="mute">${esc(String(m.dim))} · ${m.x} ${m.y} ${m.z}</small></div>`).join('') : '<div class="empty">Noch keine Momente.</div>';
+}

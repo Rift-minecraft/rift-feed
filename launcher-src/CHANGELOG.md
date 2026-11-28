@@ -32,3 +32,5 @@
 - New: "My mods" manager (per-mod Update button, version switcher incl. downgrade, enable/disable switch, remove, filter, Update all).
 - New: profile templates (PvP, Survival Plus, Shader, Minimal) for any MC version.
 - New: share a profile via a 10-char code or a Minecraft-style chunk image that can be scanned/dropped in (needs updated cloud worker.js).
+- New: "Moments" (profile card): press N in game to mark a moment; launcher shows it with the nearest screenshot.
+- New in-game widget: CPS (left | right clicks per second; sampled per tick).

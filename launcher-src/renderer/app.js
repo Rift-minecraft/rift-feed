@@ -304,11 +304,12 @@ async function renderProfiles() {
     const el = document.createElement('div');
     el.className = 'card profile' + (p.id === S.selectedProfile ? ' sel' : '');
     el.innerHTML = `<h3>${esc(p.name)}</h3><div class="row"><span class="tag">${esc(p.mcVersion)}</span><span class="tag">${esc(LOADERS[p.loader] || p.loader)}</span><span class="tag">${p.ram || 4} GB</span><span class="tag">${(p.installed || []).length} Inhalte</span></div>
-      <div class="row"><button class="b" data-a="edit">Ändern</button><button class="b" data-a="share">Teilen</button><button class="b" data-a="open">Ordner</button><button class="b danger" data-a="del">Löschen</button></div>`;
+      <div class="row"><button class="b" data-a="edit">Ändern</button><button class="b" data-a="share">Teilen</button><button class="b" data-a="mom">Momente</button><button class="b" data-a="open">Ordner</button><button class="b danger" data-a="del">Löschen</button></div>`;
     el.onclick = guard(async (e) => {
       const a = e.target.dataset.a;
       if (a === 'edit') return go('picker', p);
       if (a === 'share') return openShare(p);
+      if (a === 'mom') return openMoments(p);
       if (a === 'open') return api('profiles:openFolder', p.id);
       if (a === 'del') { if (confirm(`Profil „${p.name}“ inkl. aller Dateien löschen?`)) { S = await api('profiles:delete', p.id); go('profiles'); } return; }
       S = await api('profiles:select', p.id); go('profiles');

@@ -20,7 +20,7 @@ public final class RiftPvp {
         } catch (Throwable t) { return false; }
     }
 
-    private static void chat(Minecraft mc, Component c) {
+    public static void chat(Minecraft mc, Component c) {
         try { if (mc.player == null) return; mc.player.getClass().getMethod("displayClientMessage", Component.class, boolean.class).invoke(mc.player, c, false); return; } catch (Throwable ignored) {}
         try { Object gui = Minecraft.class.getField("gui").get(mc); Object hud = gui.getClass().getField("hud").get(gui); Object chat = hud.getClass().getMethod("getChat").invoke(hud); chat.getClass().getMethod("addMessage", Component.class).invoke(chat, c); } catch (Throwable ignored) {}
     }

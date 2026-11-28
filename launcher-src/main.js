@@ -1495,3 +1495,21 @@ h('profiles:importCode', async (code) => {
   }
   state.profiles.push(profile); state.selectedProfile = profile.id; save(); return { state: publicState(), miss };
 });
+
+// Momente: Mod schreibt <profil>/rift-moments (JSON-Zeilen); Screenshots (±20 s) werden zugeordnet
+h('moments:list', async (id) => {
+  const p = getProfile(id); if (!p) throw new Error('Profil nicht gefunden');
+  const dir = profileDir(p), file = path.join(dir, 'rift-moments');
+  if (!fs.existsSync(file)) return [];
+  const shotDir = path.join(dir, 'screenshots');
+  const shots = fs.existsSync(shotDir) ? fs.readdirSync(shotDir).filter((f) => /\.png$/i.test(f)).map((f) => ({ f, t: fs.statSync(path.join(shotDir, f)).mtimeMs })) : [];
+  const out = [];
+  for (const l of fs.readFileSync(file, 'utf8').split('\n').slice(-200)) {
+    let m; try { m = JSON.parse(l); } catch { continue; }
+    let best = null; for (const s of shots) if (Math.abs(s.t - m.t) < 20000 && (!best || Math.abs(s.t - m.t) < Math.abs(best.t - m.t))) best = s;
+    let img = null;
+    if (best) { try { const b = fs.readFileSync(path.join(shotDir, best.f)); if (b.length < 4e6) img = 'data:image/png;base64,' + b.toString('base64'); } catch {} }
+    out.push({ ...m, img });
+  }
+  return out.reverse();
+});

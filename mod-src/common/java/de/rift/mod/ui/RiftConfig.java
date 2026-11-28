@@ -28,6 +28,7 @@ public final class RiftConfig {
     public java.util.List<String> wheel = null;   // eigenes Emote-Rad (sonst das aus dem Launcher)
     public int coordKey = 72;         // H: Koordinaten in den Chat
     public int emoteKey = 66;         // B
+    public int momentKey = 78;        // N: Moment markieren (Launcher zeigt es mit Screenshot)
     public String privateName = "Marker";
     public int privateIcon = 0;
 

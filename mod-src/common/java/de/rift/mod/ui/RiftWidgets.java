@@ -77,6 +77,7 @@ public final class RiftWidgets {
             try { var pi = mc.getConnection().getPlayerInfo(mc.player.getUUID()); if (pi != null) ping = pi.getLatency(); } catch (Throwable ignored) {}
             return one(g, x, y, "Ping", ping + " ms");
         });
+        add("cps", "CPS (Klicks/s)", "Spiel-Info", (g, mc, x, y) -> one(g, x, y, "CPS", RiftInput.cpsL() + " | " + RiftInput.cpsR()));
         add("clock", "Uhrzeit", "Spiel-Info", (g, mc, x, y) -> one(g, x, y, "Zeit", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))));
         add("weather", "Wetter & Tageszeit", "Welt", (g, mc, x, y) -> {
             if (mc.level == null) return one(g, x, y, "Wetter", "-");
