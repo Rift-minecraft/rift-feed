@@ -100,7 +100,7 @@ async function askOptional(p) {
   await new Promise((res) => {
     const d = dlg(`<h3 style="margin:0 0 4px">Zusatz-Mods für dieses Profil</h3><div class="mute" style="margin-bottom:12px">Optional. Du kannst das später jederzeit unter Profile → Ändern umstellen.</div>
       <div class="pickopt"><label class="sw"><input type="checkbox" id="qHot"><span>Hotwire <small>– Mods direkt im Spiel herunterladen und an/aus schalten</small></span></label>
-      <label class="sw"><input type="checkbox" id="qCheat"><span>Cheat-Modus <small>– installiert Meteor Client. Auf den meisten Servern verboten (Bann-Gefahr), nur für Singleplayer oder Anarchy-Server.</small></span></label></div>
+      <label class="sw"><input type="checkbox" id="qCheat"><span>Cheat-Modus <small>– erlaubt Meteor Client (im Spiel standardmäßig aus, Pause-Menü). Auf den meisten Servern verboten (Bann-Gefahr), nur für Singleplayer oder Anarchy-Server.</small></span></label></div>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b primary" id="qOk">Weiter</button></div>`);
     const done = async () => { try { S = await api('profiles:save', { id: p.id, name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram, hotwire: d.el.querySelector('#qHot').checked, cheat: d.el.querySelector('#qCheat').checked, optAsked: true }); } catch {} d.close(); res(); };
     d.el.querySelector('#qOk').onclick = done;

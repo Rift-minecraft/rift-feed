@@ -583,6 +583,11 @@ async function mrSet(slug, mc, loader, tag) {
 async function ensureOptionalMods(profile, lprof) {
   const dir = path.join(profileDir(profile), 'mods'); fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) if (/^zz-opt-/i.test(f)) { try { fs.unlinkSync(path.join(dir, f)); } catch {} }
+  try {   // Optionen fuer das Pause-Menue im Spiel (Mod liest rift-opt.json; Cheat-Schalter dort aendert cheatOn)
+    const of = path.join(profileDir(profile), 'rift-opt.json'); let o = {}; try { o = JSON.parse(fs.readFileSync(of, 'utf8')); } catch {}
+    o.hotwire = !!profile.hotwire; o.cheatAllowed = !!profile.cheat; if (!profile.cheat) o.cheatOn = false;
+    fs.writeFileSync(of, JSON.stringify(o)); profile.__cheatOn = !!o.cheatOn;
+  } catch {}
   if (!profile.hotwire && !profile.cheat) return;
   if (lprof.loader !== 'fabric') { send('game:log', '[Optional] Hotwire/Cheat-Modus gibt es nur für Fabric-Profile.'); return; }
   const mc = profile.mcVersion, put = (r) => { for (const f of r.files) fs.copyFileSync(path.join(r.dir, f), path.join(dir, f)); };
@@ -591,7 +596,7 @@ async function ensureOptionalMods(profile, lprof) {
     const r = await mrSet('irenehotwire', mc, 'fabric', 'hotwire').catch((e) => { send('game:log', '[Hotwire] ' + e.message); return null; });
     if (r) put(r); else send('game:log', `[Hotwire] Keine Version für ${mc} gefunden.`);
   }
-  if (profile.cheat) {
+  if (profile.cheat && profile.__cheatOn) {
     send('game:state', { status: 'loader', text: 'Lade Meteor Client…' });
     const jar = path.join(MOD_CACHE, `opt-meteor-${mc}.jar`);
     try {

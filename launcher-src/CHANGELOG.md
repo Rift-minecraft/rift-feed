@@ -37,3 +37,5 @@
 - New (admin): admins can start the game during maintenance/mandatory-update lock; "Install locally" button in Admin → Update installs a ZIP only on this PC (not sent to players).
 - Fix: Hotwire now loads from Modrinth project 'irenehotwire' (Fabric, 1.21.1-1.21.11 and 26.x).
 - New: first start of a Fabric profile asks for Hotwire / Cheat mode (changeable later in Profiles → Edit).
+- Change: Cheat mode is OFF by default in game; the pause menu has a Cheat on/off button (applies at next start). Meteor is only installed when it is on.
+- Change: pause menu PvP button toggles on/off (restores your previous settings); new Hotwire button opens its menu.
