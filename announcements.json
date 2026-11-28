@@ -1,6 +1,18 @@
 {
   "announcements": [
     {
+      "id": "mx07ly7h8snw",
+      "type": "update",
+      "title": "Rift Launcher 3.0.1 ist da!",
+      "message": "Ein neues Update steht bereit.",
+      "link": "https://github.com/Rift-minecraft/rift-feed/releases/download/v3.0.1/rift-update-3.0.1.zip",
+      "version": "3.0.1",
+      "mandatory": true,
+      "hot": true,
+      "sha256": "b0c20b13a6ee1e8251985b209324352f0dbd10440e640056b0ceffb8dfc3e882",
+      "createdAt": "2026-11-28T09:30:08.621Z"
+    },
+    {
       "id": "mwz6yo7byh0d",
       "type": "news",
       "title": "KUNO IS LOST",
@@ -10,18 +22,6 @@
       "showAfterInstall": false,
       "createdAt": "2026-11-27T16:24:16.391Z",
       "expiresAt": "2026-11-27T17:24:16.391Z"
-    },
-    {
-      "id": "mwcl3d4sy05l",
-      "type": "update",
-      "title": "Rift Launcher 3.0.0 ist da!",
-      "message": "Ein neues Update steht bereit.",
-      "link": "https://github.com/Rift-minecraft/rift-feed/releases/download/v3.0.0/rift-update-3.0.0.zip",
-      "version": "3.0.0",
-      "mandatory": false,
-      "hot": true,
-      "sha256": "5857216f123f34f0abd4c9fea37920eb45aa9d1c07d485fb6d55176636a2dcce",
-      "createdAt": "2026-11-11T20:41:07.900Z"
     }
   ]
 }
