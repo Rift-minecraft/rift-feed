@@ -765,10 +765,6 @@ async function cfInstallModpack(modId) {
     state.profiles.push(profile); state.selectedProfile = profile.id; save(); return profile;
   } finally { try { fs.unlinkSync(tmp); } catch {} }
 }
-h('cf:search', (q) => cfSearch(q));
-h('cf:install', async (profileId, modId, type) => { const p = getProfile(profileId); if (!p) throw new Error('Erst ein Profil anlegen/auswählen.'); const names = await cfInstall(p, String(modId).replace(/^cf:/, ''), type); save(); return { names, installed: p.installed }; });
-h('cf:installModpack', async (modId) => { await cfInstallModpack(String(modId).replace(/^cf:/, '')); return publicState(); });
-h('cf:ready', () => !!cfKey());
 
 async function pickVersion(projectId, profile, type) {
   const qs = new URLSearchParams({ game_versions: JSON.stringify([profile.mcVersion]) });
@@ -1513,3 +1509,9 @@ h('moments:list', async (id) => {
   }
   return out.reverse();
 });
+
+// CurseForge-Handler (muessen nach h stehen)
+h('cf:search', (q) => cfSearch(q));
+h('cf:install', async (profileId, modId, type) => { const p = getProfile(profileId); if (!p) throw new Error('Erst ein Profil anlegen/auswählen.'); const names = await cfInstall(p, String(modId).replace(/^cf:/, ''), type); save(); return { names, installed: p.installed }; });
+h('cf:installModpack', async (modId) => { await cfInstallModpack(String(modId).replace(/^cf:/, '')); return publicState(); });
+h('cf:ready', () => !!cfKey());
