@@ -39,6 +39,7 @@ jobs:
           s=re.sub(r'\n\s*mods\s*\{.*?\n\s*\}\n\s*\}', '\n', s, flags=re.S) if 'sourceSets.client' in s else s
           open('build.gradle','w').write(s)
           PY
+          case "${{ matrix.mc }}" in 26.*) python3 ../mod-src/port26.py src/main/java ;; esac
           echo "mod_version=1.0.0" >> gradle.properties
           sed -i -E 's/^archives_base_name=.*/archives_base_name=rift-${{ matrix.mc }}-fabric/' gradle.properties
           sed -i -E 's/^mod_version=.*/mod_version=1.0.0/' gradle.properties

@@ -52,6 +52,13 @@ public final class Compat {
         try { if (setScreenAndShow != null) setScreenAndShow.invoke(mc, s); } catch (Throwable ignored) {}
     }
 
+    /** Aktueller Bildschirm (1.21: Minecraft.screen, 26.x: Gui.screen()). */
+    public static Screen screen(Minecraft mc) {
+        try { return (Screen) Minecraft.class.getField("screen").get(mc); } catch (Throwable ignored) {}
+        try { Object gui = Minecraft.class.getField("gui").get(mc); return (Screen) gui.getClass().getMethod("screen").invoke(gui); } catch (Throwable ignored) {}
+        return null;
+    }
+
     /** Tageszeit in Ticks (0..23999 nach % 24000). */
     public static long dayTime(net.minecraft.world.level.Level l) {
         init(); if (l == null) return 0;
