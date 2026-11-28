@@ -895,9 +895,9 @@ h('auth:logout', () => { state.account = null; authCache = null; save(); return 
 h('profiles:save', (p) => {
   if (!p.name || !p.mcVersion) throw new Error('Name und Version nötig.');
   const existing = p.id && getProfile(p.id);
-  if (existing) Object.assign(existing, { name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram, hotwire: !!p.hotwire, cheat: !!p.cheat });
+  if (existing) Object.assign(existing, { name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram, hotwire: !!p.hotwire, cheat: !!p.cheat, optAsked: existing.optAsked || !!p.optAsked || !!p.id });
   else {
-    const np = { id: crypto.randomUUID(), name: p.name, mcVersion: p.mcVersion, loader: p.loader || 'vanilla', ram: p.ram || 4, installed: [], hotwire: !!p.hotwire, cheat: !!p.cheat };
+    const np = { id: crypto.randomUUID(), name: p.name, mcVersion: p.mcVersion, loader: p.loader || 'vanilla', ram: p.ram || 4, installed: [], hotwire: !!p.hotwire, cheat: !!p.cheat, optAsked: true };
     state.profiles.push(np); state.selectedProfile = np.id;
   }
   save(); return publicState();

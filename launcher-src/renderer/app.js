@@ -239,6 +239,7 @@ function paintGame() {
     $('#ls').textContent = p ? `${p.name} · ${p.mcVersion} · ${LOADERS[p.loader] || p.loader}` : 'Wähle zuerst eine Version';
     btn.onclick = guard(async () => {
       if (!p) return go('picker'); if (NET.off) playOfflineAnimation(); else publishCosmetics();
+      await askOptional(p);
       try { await api('game:launch', p.id); } catch (e) { fxActive?.cancel(); throw e; }   // die Animation startet erst kurz vor dem Spielfenster (game:spawn) und endet mit game:window
     });
   } else {
@@ -332,7 +333,7 @@ function renderLaunchpad() {
       <div class="row lpbtn"><button class="b" data-a="edit">Bearbeiten</button><button class="b" data-a="mods">Mods</button><button class="b" data-a="open">Ordner</button><button class="b danger" data-a="del">✕</button></div>`;
     el.onclick = guard(async (e) => {
       const a = e.target.dataset.a; if (!a) return;
-      if (a === 'play') { S = await api('profiles:select', p.id); renderChrome(); await api('game:launch', p.id); return; }
+      if (a === 'play') { S = await api('profiles:select', p.id); renderChrome(); await askOptional(p); await api('game:launch', p.id); return; }
       if (a === 'edit') return go('picker', p);
       if (a === 'mods') { S = await api('profiles:select', p.id); modsTarget = p.id; return go('mods'); }
       if (a === 'open') return api('profiles:openFolder', p.id);

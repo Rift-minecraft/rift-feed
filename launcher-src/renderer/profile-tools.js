@@ -93,3 +93,16 @@ async function openMoments(p) {
   let list = []; try { list = await api('moments:list', p.id); } catch (e) { d.el.querySelector('#momL').textContent = e.message; return; }
   d.el.querySelector('#momL').innerHTML = list.length ? list.map((m) => `<div class="mom">${m.img ? `<img src="${m.img}">` : '<div class="momno">kein Screenshot</div>'}<b>${new Date(m.t).toLocaleString('de-DE')}</b><small class="mute">${esc(String(m.dim))} · ${m.x} ${m.y} ${m.z}</small></div>`).join('') : '<div class="empty">Noch keine Momente.</div>';
 }
+
+/* Beim ersten Start eines Fabric-Profils fragen: Hotwire / Cheat-Modus (später jederzeit unter Profil → Ändern) */
+async function askOptional(p) {
+  if (!p || p.optAsked || p.loader !== 'fabric') return;
+  await new Promise((res) => {
+    const d = dlg(`<h3 style="margin:0 0 4px">Zusatz-Mods für dieses Profil</h3><div class="mute" style="margin-bottom:12px">Optional. Du kannst das später jederzeit unter Profile → Ändern umstellen.</div>
+      <div class="pickopt"><label class="sw"><input type="checkbox" id="qHot"><span>Hotwire <small>– Mods direkt im Spiel herunterladen und an/aus schalten</small></span></label>
+      <label class="sw"><input type="checkbox" id="qCheat"><span>Cheat-Modus <small>– installiert Meteor Client. Auf den meisten Servern verboten (Bann-Gefahr), nur für Singleplayer oder Anarchy-Server.</small></span></label></div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="b primary" id="qOk">Weiter</button></div>`);
+    const done = async () => { try { S = await api('profiles:save', { id: p.id, name: p.name, mcVersion: p.mcVersion, loader: p.loader, ram: p.ram, hotwire: d.el.querySelector('#qHot').checked, cheat: d.el.querySelector('#qCheat').checked, optAsked: true }); } catch {} d.close(); res(); };
+    d.el.querySelector('#qOk').onclick = done;
+  });
+}
