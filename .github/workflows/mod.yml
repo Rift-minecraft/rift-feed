@@ -69,8 +69,8 @@ jobs:
       - name: Klassen untersuchen (v2)
         if: always()
         run: |
-          find / -name 'minecraft*.jar' -size +5M 2>/dev/null | head -8 > jars.txt
-          J=$(grep -v sources jars.txt | head -3)
+          find / -name 'minecraft*.jar' -size +5M 2>/dev/null | head -12 > jars.txt
+          J=$(grep 'minecraft-merged' jars.txt | head -1)
           { cat jars.txt; for j in $J; do for c in com.mojang.blaze3d.platform.InputConstants com.mojang.blaze3d.platform.Window net.minecraft.client.Minecraft net.minecraft.client.multiplayer.ClientLevel net.minecraft.world.level.Level net.minecraft.client.KeyMapping; do echo "=== $c ($j)"; javap -p -cp "$j" $c 2>&1 | head -400; done; done; } > inspect2.txt 2>&1 || true
           cat inspect2.txt >> inspect.txt || true
       - name: Diagnose veroeffentlichen
