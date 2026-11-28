@@ -1,17 +1,3 @@
-{
-  "announcements": [
-    {
-      "id": "mx07ly7h8snw",
-      "type": "update",
-      "title": "Rift Launcher 3.0.1 ist da!",
-      "message": "Ein neues Update steht bereit.",
-      "link": "https://github.com/Rift-minecraft/rift-feed/releases/download/v3.0.1/rift-update-3.0.1.zip",
-      "version": "3.0.1",
-      "mandatory": true,
-      "hot": true,
-      "sha256": "b0c20b13a6ee1e8251985b209324352f0dbd10440e640056b0ceffb8dfc3e882",
-      "createdAt": "2026-11-28T09:30:08.621Z"
-    },
     {
       "id": "mwz6yo7byh0d",
       "type": "news",
